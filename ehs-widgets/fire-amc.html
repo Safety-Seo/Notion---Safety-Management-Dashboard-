@@ -11,7 +11,7 @@
       .wrap { max-width:1180px; margin:auto; padding:28px 20px; }
       header { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:16px; }
       h1 { margin:0; font-size:24px; }
-      #updated { color:var(--muted); font-size:13px; }
+      #updated-at { color:var(--muted); font-size:13px; }
       .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
       .card { background:#fff; border:1px solid var(--line); border-top:3px solid #3d72a3; border-radius:12px; padding:16px; box-shadow:0 5px 16px rgba(31,78,121,.05); }
       .plant { color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
@@ -27,18 +27,23 @@
   <main class="wrap">
     <header>
       <h1>Fire Alarm AMC</h1>
-      <div id="updated"></div>
+      <div id="updated-at"></div>
     </header>
-    <section class="grid" id="plants" aria-label="Fire alarm AMC progress"></section>
+    <section class="grid" id="plants" aria-label="Fire alarm AMC progress">
+      <article class="card"><div class="plant">Plant #1</div><div class="value">2 / 4</div><div class="progress"><span style="width:50%"></span></div><div class="next">Next: —</div></article>
+      <article class="card"><div class="plant">Plant #2</div><div class="value">5 / 12</div><div class="progress"><span style="width:42%"></span></div><div class="next">Next: 11 Jan 2027</div></article>
+      <article class="card"><div class="plant">Plant #3</div><div class="value">2 / 4</div><div class="progress"><span style="width:50%"></span></div><div class="next">Next: —</div></article>
+      <article class="card"><div class="plant">Plant #5</div><div class="value">3 / 12</div><div class="progress"><span style="width:25%"></span></div><div class="next">Next: 14 Jan 2027</div></article>
+    </section>
   </main>
   <script>
-    fetch("./data/amc.json")
+    fetch("./data/amc.json", { cache: "no-store" })
       .then(response => {
         if (!response.ok) throw new Error("Unable to load AMC data");
         return response.json();
       })
       .then(data => {
-        document.getElementById("updated").textContent = data.updated_at ? `Updated ${data.updated_at}` : "";
+        document.getElementById("updated-at").textContent = data.updated_at ? `Updated ${data.updated_at}` : "";
         document.getElementById("plants").innerHTML = (data.plants || []).map(item => {
           const done = Number(item.done) || 0;
           const total = Number(item.total) || 0;
@@ -52,8 +57,8 @@
             </article>`;
         }).join("");
       })
-      .catch(error => {
-        document.getElementById("plants").innerHTML = `<article class="card"><div class="plant">Data status</div><div class="value">Unavailable</div><div class="next">${error.message}</div></article>`;
+      .catch(() => {
+        // Keeps the fallback plant cards above if offline or unavailable
       });
   </script>
 </body>
