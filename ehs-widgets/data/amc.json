@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-12-31 06:00 IST",
+  "plants": [
+    { "plant": "Plant #1", "done": 2, "total": 4, "next": "—" },
+    { "plant": "Plant #2", "done": 5, "total": 12, "next": "11 Jan 2027" },
+    { "plant": "Plant #3", "done": 2, "total": 4, "next": "—" },
+    { "plant": "Plant #5", "done": 3, "total": 12, "next": "14 Jan 2027" }
+  ]
+}

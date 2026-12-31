@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fire Alarm AMC</title>
+  <style>
+    :root { --ink:#183153; --muted:#687891; --line:#dde5ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6fb; color:var(--ink); font:14px/1.4 Inter,system-ui,sans-serif; }
+      .wrap { max-width:1180px; margin:auto; padding:28px 20px; }
+      header { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:16px; }
+      h1 { margin:0; font-size:24px; }
+      #updated { color:var(--muted); font-size:13px; }
+      .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+      .card { background:#fff; border:1px solid var(--line); border-top:3px solid #3d72a3; border-radius:12px; padding:16px; box-shadow:0 5px 16px rgba(31,78,121,.05); }
+      .plant { color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+      .progress { margin:8px 0 10px; height:8px; overflow:hidden; border-radius:999px; background:#edf1f5; }
+      .progress span { display:block; height:100%; border-radius:999px; background:#3d72a3; }
+      .value { font-size:30px; font-weight:750; }
+      .next { color:var(--muted); font-size:12px; }
+      @media (max-width:900px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media (max-width:480px) { .wrap { padding:18px 12px; } header { align-items:start; flex-direction:column; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Fire Alarm AMC</h1>
+      <div id="updated"></div>
+    </header>
+    <section class="grid" id="plants" aria-label="Fire alarm AMC progress"></section>
+  </main>
+  <script>
+    fetch("./data/amc.json")
+      .then(response => {
+        if (!response.ok) throw new Error("Unable to load AMC data");
+        return response.json();
+      })
+      .then(data => {
+        document.getElementById("updated").textContent = data.updated_at ? `Updated ${data.updated_at}` : "";
+        document.getElementById("plants").innerHTML = (data.plants || []).map(item => {
+          const done = Number(item.done) || 0;
+          const total = Number(item.total) || 0;
+          const pct = total ? Math.round(done / total * 100) : 0;
+          return `
+            <article class="card">
+              <div class="plant">${item.plant}</div>
+              <div class="value">${done} / ${total}</div>
+              <div class="progress" aria-label="${pct}% complete"><span style="width:${pct}%"></span></div>
+              <div class="next">Next: ${item.next || "—"}</div>
+            </article>`;
+        }).join("");
+      })
+      .catch(error => {
+        document.getElementById("plants").innerHTML = `<article class="card"><div class="plant">Data status</div><div class="value">Unavailable</div><div class="next">${error.message}</div></article>`;
+      });
+  </script>
+</body>
+</html>

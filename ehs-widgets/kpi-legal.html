@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPI &amp; Legal</title>
+  <style>
+    :root { --ink:#183153; --muted:#687891; --line:#dde5ef; --blue:#3d72a3; --green:#2f9364; --amber:#c77d16; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6fb; color:var(--ink); font:14px/1.4 Inter,system-ui,sans-serif; }
+    .wrap { max-width:1180px; margin:auto; padding:28px 20px; }
+    header { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:18px; }
+    h1 { margin:0; font-size:24px; }
+    #updated { color:var(--muted); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; border-top:3px solid var(--blue); box-shadow:0 5px 16px rgba(31,78,121,.05); }
+    .card:nth-child(4) { border-top-color:var(--green); }
+    .card:nth-child(5) { border-top-color:var(--amber); }
+    .label { color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .value { margin-top:8px; font-size:30px; font-weight:750; }
+    .sub { margin-top:2px; color:var(--muted); font-size:12px; }
+    @media (max-width:900px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:480px) { .wrap { padding:18px 12px; } header { align-items:start; flex-direction:column; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>KPI &amp; Legal</h1>
+      <div id="updated"></div>
+    </header>
+    <section class="grid" id="metrics" aria-label="KPI metrics"></section>
+  </main>
+  <script>
+    fetch("./data/kpi.json")
+      .then(response => {
+        if (!response.ok) throw new Error("Unable to load KPI data");
+        return response.json();
+      })
+      .then(data => {
+        document.getElementById("updated").textContent = data.updated_at ? `Updated ${data.updated_at}` : "";
+        const metrics = [
+          ["Activity populated", data.activity_populated_pct, "%"],
+          ["Tasks complete", data.tasks_complete_pct, "%"],
+          ["Approvals done", data.approvals_done, ""],
+          ["Approvals total", data.approvals_total, ""],
+          ["Legal verified", data.legal_verified_pct, "%"]
+        ];
+        document.getElementById("metrics").innerHTML = metrics.map(([label, value, unit]) => `
+          <article class="card">
+            <div class="label">${label}</div>
+            <div class="value">${value ?? "—"}${unit}</div>
+            <div class="sub">${unit === "%" ? "of target" : "count"}</div>
+          </article>
+        `).join("");
+      })
+      .catch(error => {
+        document.getElementById("metrics").innerHTML = `<article class="card"><div class="label">Data status</div><div class="value">Unavailable</div><div class="sub">${error.message}</div></article>`;
+      });
+  </script>
+</body>
+</html>
